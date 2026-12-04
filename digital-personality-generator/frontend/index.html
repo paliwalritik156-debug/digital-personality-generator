@@ -3120,6 +3120,26 @@ body.light-mode #page-home div[style*="color:var(--tx3)"][style*="font-size:0.85
 html body .hidden{display:none!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;position:absolute!important;width:0!important;height:0!important;overflow:hidden!important;}
 html body .page.hidden{display:none!important;}
 </style>
+
+<style id="pq-polish-v2">
+/* PersonalQ polish: loaded last so it wins over the older patch rules */
+.overview-stats{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px !important}
+@media (max-width:1100px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+.ov-stat{padding:1.25rem 1.35rem !important;min-height:0 !important}
+.ov-stat > div:first-child{margin-bottom:1.1rem !important}
+.ov-val{font-size:2.1rem !important;line-height:1.1 !important;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.ov-stat:nth-child(3) .ov-val,.ov-stat:nth-child(4) .ov-val{font-size:1.35rem !important;line-height:1.5 !important}
+.ov-lbl{font-size:0.7rem !important;margin-top:6px !important}
+@media (max-width:600px){.ov-val{font-size:1.7rem !important}.ov-stat:nth-child(3) .ov-val,.ov-stat:nth-child(4) .ov-val{font-size:1.1rem !important}}
+.ov-stat:hover{transform:translateY(-4px) !important}
+.quick-actions{align-items:stretch !important}
+.qa-card{animation:none !important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px}
+.qa-card:hover{transform:translateY(-6px) !important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}}
+:focus-visible{outline:2px solid #A78BFA !important;outline-offset:3px !important;border-radius:8px}
+.nav-item{min-height:44px}
+body.light-mode .ov-stat{overflow:hidden !important}
+</style>
 </head>
 <body>
 <!-- ===== INITIAL PAGE LOADER ===== -->
