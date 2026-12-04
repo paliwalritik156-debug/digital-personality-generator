@@ -1,4 +1,4 @@
-/* PersonalQ landing extras + account deletion + share-as-image. Additive; removing this file leaves the site as before. */
+/* PersonaIQ landing extras + account deletion + share-as-image. Additive; removing this file leaves the site as before. */
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TR = ['openness','conscientiousness','extraversion','agreeableness','neuroticism'];
@@ -203,8 +203,8 @@
       try{
         var cv = await html2canvas(card, {backgroundColor:null, scale:2, useCORS:true, logging:false});
         var blob = await new Promise(function(res){ cv.toBlob(res, 'image/png'); });
-        var file = new File([blob], 'PersonalQ-result.png', {type:'image/png'});
-        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'My PersonalQ result', text:'Take the test: ' + location.origin}); }
+        var file = new File([blob], 'PersonaIQ-result.png', {type:'image/png'});
+        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'My PersonaIQ result', text:'Take the test: ' + location.origin}); }
         else if(window.downloadCard){ downloadCard(); }
       }catch(e){ if(e && e.name !== 'AbortError' && window.downloadCard) downloadCard(); }
     };
