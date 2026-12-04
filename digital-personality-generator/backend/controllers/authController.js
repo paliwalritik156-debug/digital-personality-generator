@@ -133,4 +133,34 @@ const changePassword = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getMe, forgotPassword, resetPassword, changePassword };
+// Permanently delete the signed-in account and everything stored for it.
+const deleteAccount = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) return res.status(404).json({ success: false, message: 'Account not found.' });
+    if (user.password) {
+      const { password } = req.body || {};
+      if (!password) return res.status(400).json({ success: false, message: 'Enter your password to confirm.' });
+      if (!(await user.comparePassword(password))) return res.status(401).json({ success: false, message: 'Password is incorrect.' });
+    }
+    const Result = require('../models/Result');
+    const Answer = require('../models/Answer');
+    await Promise.all([Result.deleteMany({ userId: user._id }), Answer.deleteMany({ userId: user._id })]);
+    await User.deleteOne({ _id: user._id });
+    res.json({ success: true, message: 'Your account and all your data were deleted.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Could not delete the account. Please try again.' });
+  }
+};
+
+// Public, anonymous counters for the landing page (no personal data).
+const publicStats = async (req, res) => {
+  try {
+    const Result = require('../models/Result');
+    const tests = await Result.estimatedDocumentCount();
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ success: true, tests });
+  } catch (e) { res.json({ success: false }); }
+};
+
+module.exports = { register, login, getMe, forgotPassword, resetPassword, changePassword, deleteAccount, publicStats };
