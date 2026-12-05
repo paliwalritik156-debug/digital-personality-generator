@@ -1,4 +1,4 @@
-/* PersonalQ 3D layer: hero "digital soul" object + tilt/glare on cards. Purely additive, safe to remove. */
+/* PersonaIQ 3D layer: hero "digital soul" object + tilt/glare on cards. Purely additive, safe to remove. */
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,8 +30,9 @@
     var orbs = cols.map(function(c, i){
       var m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), new THREE.MeshBasicMaterial({color:c}));
       var halo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 20), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.18}));
-      m.add(halo); root.add(m); return {m:m, a:i/5*Math.PI*2, rad:3.0 + (i%3)*0.5, tilt:0.5+i*0.35, sp:0.25+i*0.05};
+      m.add(halo); root.add(m); return {m:m, lv:0, boost:0, a:i/5*Math.PI*2, rad:3.0 + (i%3)*0.5, tilt:0.5+i*0.35, sp:0.25+i*0.05};
     });
+    window.pqOrb = { levels:function(a){ orbs.forEach(function(ob,i){ if(a && a[i] != null) ob.lv = a[i]; }); }, pulse:function(i){ if(orbs[i]) orbs[i].boost = 1; }, color:function(i){ if(cols[i] != null) core.material.color.setHex(cols[i]); } };
     var N = 260, pos = new Float32Array(N*3);
     for(var i=0;i<N;i++){ var th=Math.random()*6.283, ph=Math.acos(2*Math.random()-1), rd=2.6+Math.random()*2.4; pos[i*3]=rd*Math.sin(ph)*Math.cos(th); pos[i*3+1]=rd*Math.sin(ph)*Math.sin(th); pos[i*3+2]=rd*Math.cos(ph); }
     var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos,3));
@@ -52,7 +53,7 @@
       core.rotation.y = -t*0.35; core.rotation.z = t*0.12; shell.rotation.y = t*0.1; shell.rotation.x = t*0.06;
       glow.scale.setScalar(1 + Math.sin(t*1.6)*0.07);
       rings.forEach(function(m,i){ m.rotation.z = t*(0.12+i*0.05); });
-      orbs.forEach(function(o){ var a=o.a+t*o.sp; o.m.position.set(Math.cos(a)*o.rad, Math.sin(a)*Math.sin(o.tilt)*o.rad*0.6, Math.sin(a)*Math.cos(o.tilt)*o.rad); });
+      orbs.forEach(function(o){ o.boost *= 0.93; o.m.scale.setScalar(1 + o.lv*1.1 + o.boost*0.9); var a=o.a+t*o.sp; o.m.position.set(Math.cos(a)*o.rad, Math.sin(a)*Math.sin(o.tilt)*o.rad*0.6, Math.sin(a)*Math.cos(o.tilt)*o.rad); });
       r.render(s, cam);
       if(!reduce) requestAnimationFrame(frame); else running=false;
     }

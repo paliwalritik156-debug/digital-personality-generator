@@ -81,6 +81,8 @@
       '<polygon points="' + pts.join(' ') + '" fill="rgba(139,92,246,.28)" stroke="#8B5CF6" stroke-width="2" stroke-linejoin="round"/>' + dots + labels + '</svg>';
   }
 
+  window.pqRadar = radar;
+
   /* ---- hero: rotating type line ---- */
   function typed(){
     var btn = document.getElementById('hero-cta-btn');
