@@ -1,0 +1,50 @@
+/* PersonaIQ v7: design system polish */
+:root{--pq-ease:cubic-bezier(.22,1,.36,1);--pq-r:16px}
+html{scroll-behavior:smooth}
+::selection{background:rgba(139,92,246,.4);color:#fff}
+body.light-mode ::selection{background:rgba(249,115,22,.35);color:#431407}
+*{scrollbar-width:thin;scrollbar-color:rgba(139,92,246,.45) transparent}
+button,.btn-p,.bsub,.rb,.nav-item{transition:transform .18s var(--pq-ease),box-shadow .25s,background .25s,border-color .25s,opacity .2s}
+button:not(:disabled):active,.btn-p:active,.bsub:active,.rb:active{transform:scale(.97)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #06B6D4;outline-offset:2px;border-radius:10px}
+.btn-p:hover,.bsub:hover{box-shadow:0 12px 34px rgba(139,92,246,.4);transform:translateY(-1px)}
+body.light-mode .btn-p:hover,body.light-mode .bsub:hover{box-shadow:0 12px 34px rgba(249,115,22,.35)}
+.page.pq-pg-in{animation:pqpg .55s var(--pq-ease) both}
+@keyframes pqpg{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* tilt + sheen */
+.pq-tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) !important;transition:transform .12s linear !important;will-change:transform}
+.pq-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(280px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.11),transparent 62%);z-index:2}
+.pq-tilt .pq-sheen{opacity:1}
+.qcard,.acard,.pq-type,.pq-id,.pq-xp{position:relative}
+body.light-mode .pq-sheen{background:radial-gradient(280px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 62%)}
+
+/* ambient orbs */
+canvas.pq-bgorb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
+canvas.pq-bgorb.fixed{position:fixed;opacity:.5}
+#pq .qs,#pq > div{position:relative;z-index:1}
+#pq > div[style*="sticky"]{position:sticky}
+#pa .al{position:relative;overflow:hidden}
+#pa .al .ac{position:relative;z-index:1}
+body.light-mode canvas.pq-bgorb{opacity:.55;filter:saturate(1.3) brightness(.6)}
+@media (max-width:700px){canvas.pq-bgorb.fixed{opacity:.28}}
+
+/* quiz polish */
+#pq .qcard{border-radius:24px;box-shadow:0 24px 60px rgba(8,4,30,.35)}
+#pq .rb{border-radius:16px}
+#pq .rb:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 10px 26px rgba(139,92,246,.4)}
+#pq .rb.sel{transform:scale(1.08);box-shadow:0 0 0 3px rgba(6,182,212,.45),0 12px 30px rgba(139,92,246,.5)}
+
+/* result cloud */
+.pq-rcloud{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:260px;height:260px;pointer-events:none;opacity:.9;z-index:0}
+.pq-rcloud canvas{width:100%;height:100%;display:block}
+#pr .rh{position:relative}
+@media (max-width:1479px){.pq-rcloud{display:none}}
+
+/* auth */
+.pq-eye{position:absolute;right:10px;bottom:9px;padding:5px 10px;border-radius:8px;border:1px solid var(--bdr);background:var(--glass);color:var(--tx2);font:600 .72rem 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.pq-pw{margin-top:8px}.pq-pw-bar{display:flex;gap:5px}.pq-pw-bar i{flex:1;height:4px;border-radius:4px;background:rgba(139,92,246,.18);transition:background .25s}
+.pq-pw-bar i.s1{background:#EF4444}.pq-pw-bar i.s2{background:#F59E0B}.pq-pw-bar i.s3{background:#34D399}.pq-pw-bar i.s4{background:#06B6D4}
+.pq-pw-t{display:block;margin-top:4px;font-size:.72rem;color:var(--tx3);min-height:1em}
+@media (prefers-reduced-motion:reduce){.page.pq-pg-in{animation:none}html{scroll-behavior:auto}.pq-tilt{transition:none !important}}
+.pq-inwrap{position:relative;display:block}.pq-inwrap .pq-eye{bottom:auto;top:50%;transform:translateY(-50%)}
