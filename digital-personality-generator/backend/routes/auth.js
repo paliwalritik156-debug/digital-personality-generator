@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
 const { register, login, getMe, forgotPassword, resetPassword, changePassword, deleteAccount, publicStats } = require('../controllers/authController');
+const { signupStart, signupResend, signupVerify, mailStatus } = require('../controllers/signupController');
 const { protect } = require('../middleware/auth');
 const passport = require('../middleware/passport');
 
@@ -15,6 +16,10 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
+router.post('/signup/start', signupStart);
+router.post('/signup/resend', signupResend);
+router.post('/signup/verify', signupVerify);
+router.get('/signup/status', mailStatus);
 router.post('/register', registerValidation, register);
 router.post('/login', loginValidation, login);
 router.get('/me', protect, getMe);

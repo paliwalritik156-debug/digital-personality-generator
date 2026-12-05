@@ -63,3 +63,8 @@ body.light-mode .pq-steps i.on{background:linear-gradient(90deg,#F97316,#F59E0B)
 #pq-orb{transition:filter .2s}
 .pq-mq-chip.ty{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.14);color:var(--tx)}
 @media (prefers-reduced-motion:reduce){#rf .fi,#rf .bsub{animation:none}}
+
+.pq-codebox{margin-bottom:6px}.pq-codemsg{font-size:.85rem;color:var(--tx2);line-height:1.5;margin:0 0 14px;word-break:break-word}
+.pq-code{width:100%;box-sizing:border-box;text-align:center;font:700 1.8rem 'Syne',system-ui,sans-serif;letter-spacing:.5em;padding:14px 10px 14px 20px;border-radius:14px;border:1px solid var(--bdr);background:var(--glass);color:var(--tx);margin-bottom:6px}
+.pq-code:focus{outline:2px solid #06B6D4;outline-offset:2px}
+.pq-coderow{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.pq-back:disabled{opacity:.55;cursor:default}

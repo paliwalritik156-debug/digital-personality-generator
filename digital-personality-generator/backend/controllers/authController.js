@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
-const { Resend } = require('resend');
+const { sendMail, codeEmail } = require('../../utils/mailer');
 
 const generateToken = (userId) => jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
 
@@ -61,27 +61,14 @@ const forgotPassword = async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     otpStore[email] = { otp, expires: Date.now() + 10 * 60 * 1000 }; // 10 min expiry
 
-    // Send OTP via Resend
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from: 'PersonaIQ <onboarding@resend.dev>',
+    // Send OTP (Brevo if configured, otherwise Resend)
+    const sent = await sendMail({
       to: email,
       subject: '🔐 Your PersonaIQ Password Reset OTP',
-      html: `
-        <div style="max-width:480px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;font-family:Arial,sans-serif;">
-          <div style="background:linear-gradient(135deg,#1a1a2e,#2d2b55);padding:32px;text-align:center;">
-            <h1 style="color:#fff;font-size:22px;margin:0;">Password Reset</h1>
-            <p style="color:#8892b0;font-size:13px;margin:8px 0 0;">PersonaIQ Security</p>
-          </div>
-          <div style="padding:32px;">
-            <p style="color:#333;font-size:15px;">Your OTP for password reset:</p>
-            <div style="background:#f8f8fc;border:2px dashed #8B5CF6;border-radius:12px;padding:20px;text-align:center;margin:20px 0;">
-              <span style="font-size:2.5rem;font-weight:800;letter-spacing:0.3em;color:#8B5CF6;">${otp}</span>
-            </div>
-            <p style="color:#888;font-size:13px;">This OTP expires in <strong>10 minutes</strong>. Do not share it with anyone.</p>
-          </div>
-        </div>`,
+      text: `Your PersonaIQ password reset code is ${otp}. It expires in 10 minutes.`,
+      html: codeEmail(otp, 'Password reset', 'Use this code to reset your password:').replace('15 minutes', '10 minutes'),
     });
+    if (!sent.ok) return res.status(502).json({ success: false, message: 'We could not send the email right now. Please try again later.' });
 
     res.json({ success: true, message: 'OTP sent to your email.' });
   } catch (error) {
