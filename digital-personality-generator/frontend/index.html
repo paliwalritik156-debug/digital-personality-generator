@@ -3155,11 +3155,11 @@ html body .page.hidden{display:none!important;}
 .nav-item{min-height:44px}
 body.light-mode .ov-stat{overflow:hidden !important}
 /* ---- 3D layer ---- */
-#pq-orb{position:absolute;left:50%;top:50%;width:min(88vw,820px);height:min(88vw,820px);transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.42;-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 66%);mask-image:radial-gradient(circle,#000 30%,transparent 66%)}
+#pq-orb{position:absolute;left:50%;top:50%;width:min(100vw,860px);height:min(100vw,860px);transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.9;-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 78%);mask-image:radial-gradient(circle,#000 45%,transparent 78%)}
 #page-home section:first-of-type p{text-shadow:0 2px 18px rgba(8,6,20,.85)}
 body.light-mode #page-home section:first-of-type p{text-shadow:none}
-body.light-mode #pq-orb{opacity:.5;mix-blend-mode:multiply}
-@media (max-width:700px){#pq-orb{opacity:.4}}
+body.light-mode #pq-orb{opacity:1}
+@media (max-width:700px){#pq-orb{opacity:.5}}
 .pq-tilt{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0) !important;transition:transform .18s ease-out,box-shadow .3s,border-color .3s !important;transform-style:preserve-3d;will-change:transform;position:relative}
 .pq-tilt:hover{box-shadow:0 30px 60px -20px rgba(139,92,246,.45),0 12px 24px rgba(0,0,0,.35) !important;border-color:rgba(167,139,250,.5) !important}
 .pq-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.16),transparent 55%)}

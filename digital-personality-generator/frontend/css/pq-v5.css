@@ -92,3 +92,9 @@ body.light-mode .pq-btn.p{background:linear-gradient(135deg,#F97316,#F59E0B)}
 .pq-st-body h3{font:800 clamp(1.4rem,4.2vw,2.1rem)/1.3 'Syne',sans-serif;margin:16px 0}.pq-st-body p{opacity:.8;line-height:1.6}
 .pq-st-tap{position:absolute;top:60px;bottom:0;width:40%;border:0;background:transparent;cursor:pointer}.pq-st-tap.l{left:0}.pq-st-tap.r{right:0}
 @media (prefers-reduced-motion:reduce){.pq-qgrid i{animation:none;opacity:.7}.pq-chip{transition:none;transform:none}}
+
+.pq-tabs{pointer-events:auto}
+.pq-tabs span{cursor:pointer;transition:background .2s,color .2s}
+.pq-tabs span:first-child:not(.on){background:none !important;color:var(--tx2) !important;font-weight:400 !important}
+.pq-tabs span.on{background:linear-gradient(135deg,#8B5CF6,#06B6D4);color:#fff;font-weight:600}
+.pq-tabs span:focus-visible{outline:2px solid #06B6D4}
