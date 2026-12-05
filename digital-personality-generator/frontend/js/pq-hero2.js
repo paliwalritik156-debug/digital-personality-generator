@@ -14,6 +14,8 @@
   function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
 
   /* ---------- 1+2. live quick test inside the hero (desktop), drives the 3D orb ---------- */
+  var RULES=[['🔮','Visionary',function(v){return v[0]>=70&&v[2]>=60;}],['🛡️','Guardian',function(v){return v[1]>=70&&v[3]>=65;}],['🤝','Diplomat',function(v){return v[3]>=70&&v[2]>=60;}],['🏛️','Architect',function(v){return v[1]>=70&&v[0]>=65;}],['🧭','Explorer',function(v){return v[0]>=75&&v[1]<55;}],['⚡','Commander',function(v){return v[2]>=75&&v[1]>=65;}],['💖','Empath',function(v){return v[3]>=75&&v[4]>=55;}],['🔬','Analyst',function(v){return v[1]>=75&&v[2]<45;}],['🌿','Mediator',function(v){return v[3]>=65&&v[4]<45;}],['🎭','Maverick',function(v){return v[0]>=70&&v[3]<45;}]];
+  function typeOf(v){for(var i=0;i<RULES.length;i++)if(RULES[i][2](v))return RULES[i][0]+' The '+RULES[i][1];return '✨ The Individual';}
   function live(){
     var stage = document.querySelector('.pq-stage'), bubble = stage && stage.querySelector('.pq-bubble');
     if(!bubble || bubble.dataset.live) return; bubble.dataset.live = 1;
@@ -39,9 +41,9 @@
     }
     function done(){
       var vals = ans.map(function(v){ return Math.round((v - 1) / 4 * 100); }), top = 0; vals.forEach(function(v, k){ if(v > vals[top]) top = k; });
-      bubble.innerHTML = '<span class="you">YOUR QUICK READ</span><div class="t">Strongest trait: ' + NAMES[top] + '</div><div class="d">' + LINE[top] + '</div>' +
+      bubble.innerHTML = '<span class="you">YOUR QUICK READ</span><div class="t">' + typeOf(vals) + '</div><div class="d" style="margin-bottom:2px">Strongest trait: ' + NAMES[top] + '</div><div class="d">' + LINE[top] + '</div>' +
         (window.pqRadar ? '<div style="max-width:210px;margin:6px auto 0">' + pqRadar(vals, 'Your quick read radar chart') + '</div>' : '') +
-        '<div class="d" style="font-size:.7rem;margin-top:4px">A 5-question preview is only a rough guide. The full test is far more reliable.</div>' +
+        '<div class="d" style="font-size:.7rem;margin-top:4px">This type is a rough guess from only 5 answers. The full test is far more reliable.</div>' +
         '<div class="pq-lq-actions"><button type="button" class="pq-try go">Take the full test →</button><button type="button" class="pq-try ghost">Retry</button></div>';
       bubble.querySelector('.go').onclick = function(){ if(window.handleStart) handleStart(); };
       bubble.querySelector('.ghost').onclick = renderSample;
