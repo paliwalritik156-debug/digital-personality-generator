@@ -68,3 +68,29 @@ body.light-mode .pq-steps i.on{background:linear-gradient(90deg,#F97316,#F59E0B)
 .pq-code{width:100%;box-sizing:border-box;text-align:center;font:700 1.8rem 'Syne',system-ui,sans-serif;letter-spacing:.5em;padding:14px 10px 14px 20px;border-radius:14px;border:1px solid var(--bdr);background:var(--glass);color:var(--tx);margin-bottom:6px}
 .pq-code:focus{outline:2px solid #06B6D4;outline-offset:2px}
 .pq-coderow{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.pq-back:disabled{opacity:.55;cursor:default}
+
+/* v9: scroll space + Piq the robot */
+canvas.pq-space{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+#page-home{z-index:1}
+.piq-wrap{display:flex;justify-content:center;margin:-14px 0 22px;height:128px;overflow:visible}
+.piq{overflow:visible;animation:piqfloat 4s ease-in-out infinite;--lx:0px;--ly:0px;filter:drop-shadow(0 10px 24px rgba(139,92,246,.45))}
+@keyframes piqfloat{50%{transform:translateY(-6px)}}
+.piq-tip{animation:piqpulse 1.8s ease-in-out infinite}.piq-glow{animation:piqpulse 1.8s ease-in-out infinite;transform-origin:70px 9px}
+@keyframes piqpulse{50%{opacity:.45}}
+.piq-pupil,.piq-spark{transform:translate(var(--lx),var(--ly));transition:transform .12s ease-out}
+.piq-eye{transform-origin:center;transform-box:fill-box;transition:transform .12s}
+.piq-blink .piq-eye{transform:scaleY(.1)}
+.piq-lid,.piq-cheek,.piq-mouth{transition:opacity .2s}
+.piq-lid{opacity:0}.piq .m-happy,.piq .m-sad,.piq .m-hide{opacity:0}
+.piq-hands{opacity:0;transform:translateY(24px);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.piq-hide .piq-hands{opacity:1;transform:translateY(-82px)}
+.piq-hide .piq-eyes{opacity:.0}.piq-hide .piq-lid{opacity:0}
+.piq-hide .m-idle{opacity:0}.piq-hide .m-hide{opacity:1}
+.piq-happy .piq-eye{transform:scaleY(.45) translateY(2px)}.piq-happy .m-idle{opacity:0}.piq-happy .m-happy{opacity:1}.piq-happy .piq-cheek{opacity:.7}
+.piq-happy .piq-sclera{fill:#bff7ff}
+.piq-sad .m-idle{opacity:0}.piq-sad .m-sad{opacity:1}.piq-sad .piq-pupil{transform:translate(0,3px)}
+.piq-shake .piq-all{animation:piqshake .45s}
+@keyframes piqshake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+body.light-mode .piq{filter:drop-shadow(0 10px 22px rgba(249,115,22,.35))}
+body.light-mode .piq-all > rect:first-of-type{opacity:1}
+@media (prefers-reduced-motion:reduce){.piq,.piq-tip,.piq-glow{animation:none}.piq-hands,.piq-pupil{transition:none}}
