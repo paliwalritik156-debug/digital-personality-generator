@@ -21,7 +21,8 @@
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'My PersonaIQ result'}).catch(function(){});}
       else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='PersonaIQ-story.png';a.click();if(window.toast)toast('Story image downloaded');}});
   }
-  function addStoryBtn(){
+  function saveType(t){try{if(t)localStorage.setItem('pq_type',String(t));}catch(e){}}
+  function addStoryBtn(){var r0=rc();if(r0)saveType(r0.personalityType);
     var b0=document.querySelector('button[onclick="downloadCard()"]');if(!b0||$('pq-story-btn'))return;
     var b=document.createElement('button');b.id='pq-story-btn';b.type='button';b.textContent='📱 Story size';b.className=b0.className;b.style.cssText=b0.style.cssText;b.onclick=story;b0.parentNode.insertBefore(b,b0.nextSibling);
   }
@@ -42,7 +43,7 @@
       w.innerHTML='<div class="pq-bd-h"><b>🔥 '+(s.count||1)+' day streak</b><small>Saved on this device</small></div><div class="pq-bd-r">'+L.map(function(b){return '<span class="pq-bd'+(b[2]?' on':'')+'" title="'+b[1]+'"><i>'+b[0]+'</i>'+b[1]+'</span>';}).join('')+'</div>';
       var o=$('pq-badges');if(o)o.remove();host.parentNode.insertBefore(w,host);
     }
-    draw(0);if(p&&p.then)p.then(function(h){draw(Array.isArray(h)?h.length:0);});
+    draw(0);if(p&&p.then)p.then(function(h){if(h&&h[0])saveType(h[0].personalityType);draw(Array.isArray(h)?h.length:0);});
   }
   function watch(id,fn){var el=$(id);if(!el)return;var run=function(){if(!el.classList.contains('hidden'))setTimeout(fn,350);};new MutationObserver(run).observe(el,{attributes:true,attributeFilter:['class']});run();}
   function init(){watch('pr',addStoryBtn);watch('pd',badges);

@@ -38,6 +38,8 @@
       book:function(m,G){var a=put(new THREE.BoxGeometry(1.1,1.5,.14),m,-.58,0,0,0,.35,0),b=put(new THREE.BoxGeometry(1.1,1.5,.14),m,.58,0,0,0,-.35,0);G.add(a);G.add(b);}
     };
     var KINDS=['heart','bulb','chat','star','mind','compass','dice','atom','book'];
+    var PREF={visionary:['bulb','star'],guardian:['book','compass'],diplomat:['chat','heart'],architect:['book','compass'],explorer:['compass','star'],commander:['star','dice'],empath:['heart','chat'],analyst:['atom','mind'],mediator:['heart','compass'],maverick:['mind','dice']};
+    try{var ty=(localStorage.getItem('pq_type')||'').toLowerCase();for(var pk in PREF){if(ty.indexOf(pk)>-1){KINDS[6]=PREF[pk][0];KINDS[7]=PREF[pk][1];break;}}}catch(e){}
     var spheres=SPEC.map(function(sp,i){
       var col=new THREE.Color(COLS[i]);
       var mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:col},uT:{value:0},uL:{value:0}},
@@ -65,6 +67,9 @@
         var yy=o.y+pp*60*o.k*(o.z<-13?.6:1)+Math.sin(t*.4+o.ph)*.5; // scrolling moves each sphere at its own speed (parallax)
         yy=((yy+span/2+o.r)%(span+o.r*2)+(span+o.r*2))%(span+o.r*2)-span/2-o.r; // wrap so it re-enters from the other side
         var xx=o.x+Math.cos(t*.3+o.ph)*.7+mx*(-3-o.k*2);
+        var dz=cam.position.z-o.z,hh=dz*Math.tan(cam.fov*Math.PI/360),mwx=tmx*2*hh*cam.aspect,mwy=-tmy*2*hh,ddx=xx-mwx,ddy=yy-mwy,dd=Math.hypot(ddx,ddy)||1,rad=o.r*1.8+1.5;
+        var tpx=0,tpy=0;if(fine&&dd<rad){var f2=(1-dd/rad)*1.6;tpx=ddx/dd*f2;tpy=ddy/dd*f2;}
+        o.px=(o.px||0)+(tpx-(o.px||0))*.08;o.py=(o.py||0)+(tpy-(o.py||0))*.08;xx+=o.px;yy+=o.py;
         o.m.position.set(xx,yy+my*1.5,o.z);o.g.position.set(xx,yy+my*1.5,o.z-.5);
         o.m.rotation.y=t*.15*o.k+pp*6;o.m.rotation.x=Math.sin(t*.3+o.ph)*.35;o.mat.uniforms.uT.value=t;
         var sc=1+vel*.08,vp=1;
