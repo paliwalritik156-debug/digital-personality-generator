@@ -70,8 +70,11 @@
         var dz=cam.position.z-o.z,hh=dz*Math.tan(cam.fov*Math.PI/360),mwx=tmx*2*hh*cam.aspect,mwy=-tmy*2*hh,ddx=xx-mwx,ddy=yy-mwy,dd=Math.hypot(ddx,ddy)||1,rad=o.r*1.8+1.5;
         var tpx=0,tpy=0;if(fine&&dd<rad){var f2=(1-dd/rad)*1.6;tpx=ddx/dd*f2;tpy=ddy/dd*f2;}
         o.px=(o.px||0)+(tpx-(o.px||0))*.08;o.py=(o.py||0)+(tpy-(o.py||0))*.08;xx+=o.px;yy+=o.py;
+        if(drag===o&&dmoved){var nox=mwx-xx,noy=mwy-yy;o.vx=nox-(o.ox||0);o.vy=noy-(o.oy||0);o.ox=nox;o.oy=noy;}
+        else{o.vx=((o.vx||0)-(o.ox||0)*.014)*.93;o.vy=((o.vy||0)-(o.oy||0)*.014)*.93;o.ox=(o.ox||0)+o.vx;o.oy=(o.oy||0)+o.vy;}
+        xx+=o.ox;yy+=o.oy;o.spin=(o.spin||0)*.97;
         o.m.position.set(xx,yy+my*1.5,o.z);o.g.position.set(xx,yy+my*1.5,o.z-.5);
-        o.m.rotation.y=t*.15*o.k+pp*6;o.m.rotation.x=Math.sin(t*.3+o.ph)*.35;o.mat.uniforms.uT.value=t;
+        o.rot=(o.rot||0)+(o.spin||0);o.m.rotation.y=t*.15*o.k+pp*6+o.rot;o.m.rotation.x=Math.sin(t*.3+o.ph)*.35;o.mat.uniforms.uT.value=t;
         var sc=1+vel*.08,vp=1;
         if(o.popT){var ag=(now-o.popT)/1000;if(ag<.3){sc*=1+ag*2.4;vp=1-ag/.3;}else if(ag<2.6){vp=0;}else if(ag<3.5){vp=(ag-2.6)/.9;sc*=.4+.6*vp;}else{o.popT=0;}}
         o.m.visible=vp>.01&&!o.low;o.g.visible=o.m.visible&&!L;o.g.material.opacity=.3*vp;o.m.scale.setScalar(o.r*.85*sc);
@@ -84,12 +87,20 @@
     if(lowP)spheres.forEach(function(o,i){if(i>=5)o.low=true;});
     var FACTS=['Your personality is not fixed. Small habits can shift your scores over time.','Introverts are not shy by default. They just recharge alone.','High Openness often shows up as curiosity about odd ideas.','Big Five traits are the most widely studied model in personality research.','Most people are somewhere in the middle on most traits.','Conscientiousness is linked to planning and follow-through.'];
     var fi=0,v3=new THREE.Vector3();
-    document.addEventListener('click',function(e){
-      if(!vis||e.target.closest('button,a,input,select,textarea,label,[role=button],.pq-stage,.pq-tabs,nav,header'))return;
-      var best=null,bd=1e9;
-      spheres.forEach(function(o){if(o.low||o.popT||!o.m.visible)return;v3.copy(o.m.position).project(cam);var px=(v3.x+1)/2*innerWidth,py=(1-v3.y)/2*innerHeight;var dist=cam.position.z-o.m.position.z;var rr=o.r/(dist*Math.tan(cam.fov*Math.PI/360))*innerHeight/2;var d=Math.hypot(e.clientX-px,e.clientY-py);if(d<rr&&d<bd){bd=d;best=o;}});
-      if(best){best.popT=performance.now();var f=FACTS[fi++%FACTS.length];if(typeof window.toast==='function')window.toast('💥 '+f);if(reduce)frame(performance.now());}
+    var drag=null,dsx=0,dsy=0,dmoved=false;
+    function hit(e){var best=null,bd=1e9;
+      spheres.forEach(function(o){if(o.low||o.popT||!o.m.visible)return;v3.copy(o.m.position).project(cam);var px=(v3.x+1)/2*innerWidth,py=(1-v3.y)/2*innerHeight;var dist=cam.position.z-o.m.position.z;var rr=o.r/(dist*Math.tan(cam.fov*Math.PI/360))*innerHeight/2;var d=Math.hypot(e.clientX-px,e.clientY-py);if(d<rr*1.1&&d<bd){bd=d;best=o;}});
+      return best;}
+    function pop(o){o.popT=performance.now();var f=FACTS[fi++%FACTS.length];if(typeof window.toast==='function')window.toast('\ud83d\udca5 '+f);if(reduce)frame(performance.now());}
+    document.addEventListener('pointerdown',function(e){
+      if(!vis||e.button>0||e.target.closest('button,a,input,select,textarea,label,[role=button],.pq-stage,.pq-tabs,nav,header'))return;
+      var b=hit(e);if(!b)return;drag=b;dsx=e.clientX;dsy=e.clientY;dmoved=false;tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5;
+      if(e.pointerType==='mouse'){document.body.style.userSelect='none';document.body.style.cursor='grabbing';}
     });
+    addEventListener('pointermove',function(e){if(!drag)return;if(e.pointerType!=='mouse')return;tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5;if(Math.hypot(e.clientX-dsx,e.clientY-dsy)>6)dmoved=true;},{passive:true});
+    function release(ok){if(!drag)return;var o=drag;drag=null;document.body.style.userSelect='';document.body.style.cursor='';if(ok&&!dmoved)pop(o);else if(dmoved){o.spin=(o.vx||0)*2.5;if(typeof window.toast==='function'&&!window.__pqFlung){window.__pqFlung=1;window.toast('Nice throw! Click an object to pop it.');}}}
+    addEventListener('pointerup',function(){release(true);});
+    addEventListener('pointercancel',function(){release(false);});
     function go(){if(!raf)raf=requestAnimationFrame(frame);}
     function check(){vis=!document.hidden&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(vis)go();}
     document.addEventListener('visibilitychange',check);
