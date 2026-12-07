@@ -99,7 +99,7 @@
     var orbs = cols.map(function(c, i){
       var m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), new THREE.MeshBasicMaterial({color:c}));
       var halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 20), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.2})); m.add(halo); root.add(m);
-      return {m:m, lv:0, boost:0, a:i/5*Math.PI*2, rad:8.4 + (i%3)*0.7, tilt:0.5+i*0.35, sp:0.22+i*0.05};
+      return {m:m, lv:0, boost:0, a:i/5*Math.PI*2, rad:7.0 + (i%3)*0.5, tilt:0.5+i*0.35, sp:0.22+i*0.05};
     });
 
     // phase machine: 0 = 25 answers, 1 = soul sphere, 2 = radar
