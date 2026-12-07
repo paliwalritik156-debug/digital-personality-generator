@@ -175,3 +175,11 @@ body.light-mode .pq-spot::before{background:radial-gradient(420px circle at var(
 .pq-vs-n{grid-column:1/-1;text-align:center;color:var(--tx3,#9aa)}
 @keyframes pqvs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.pq-vs-out{grid-template-columns:1fr}}
+/* v15 */
+#pq-badges{margin:0 0 18px;padding:14px 16px;border:1px solid var(--bdr,rgba(255,255,255,.14));border-radius:16px;background:var(--glass,rgba(255,255,255,.05))}
+.pq-bd-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;color:var(--tx,#fff)}
+.pq-bd-h small{color:var(--tx3,#9aa)}
+.pq-bd-r{display:flex;gap:8px;flex-wrap:wrap}
+.pq-bd{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:.8rem;color:var(--tx3,#9aa);border:1px dashed var(--bdr,rgba(255,255,255,.2));filter:grayscale(1);opacity:.6}
+.pq-bd.on{filter:none;opacity:1;color:var(--tx,#fff);border-style:solid;background:linear-gradient(135deg,rgba(139,107,255,.25),rgba(34,211,238,.18))}
+.pq-bd i{font-style:normal}

@@ -50,12 +50,24 @@
         var xx=o.x+Math.cos(t*.3+o.ph)*.7+mx*(-3-o.k*2);
         o.m.position.set(xx,yy+my*1.5,o.z);o.g.position.set(xx,yy+my*1.5,o.z-.5);
         o.m.rotation.y=t*.15*o.k+pp*6;o.m.rotation.x=t*.08;o.m.material.uniforms.uT.value=t;
-        var sc=1+vel*.08;o.m.scale.setScalar(sc);
+        var sc=1+vel*.08,vp=1;
+        if(o.popT){var ag=(now-o.popT)/1000;if(ag<.3){sc*=1+ag*2.4;vp=1-ag/.3;}else if(ag<2.6){vp=0;}else if(ag<3.5){vp=(ag-2.6)/.9;sc*=.4+.6*vp;}else{o.popT=0;}}
+        o.m.visible=vp>.01&&!o.low;o.g.visible=o.m.visible&&!L;o.g.material.opacity=.42*vp;o.m.scale.setScalar(sc);
       });
       cam.rotation.y=-mx*.08;cam.rotation.x=my*.05;
       R.render(s,cam);
       if(!reduce)raf=requestAnimationFrame(frame);
     }
+    var lowP=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(!fine&&(navigator.hardwareConcurrency||8)<=4);
+    if(lowP)spheres.forEach(function(o,i){if(i>=5)o.low=true;});
+    var FACTS=['Your personality is not fixed. Small habits can shift your scores over time.','Introverts are not shy by default. They just recharge alone.','High Openness often shows up as curiosity about odd ideas.','Big Five traits are the most widely studied model in personality research.','Most people are somewhere in the middle on most traits.','Conscientiousness is linked to planning and follow-through.'];
+    var fi=0,v3=new THREE.Vector3();
+    document.addEventListener('click',function(e){
+      if(!vis||e.target.closest('button,a,input,select,textarea,label,[role=button],.pq-stage,.pq-tabs,nav,header'))return;
+      var best=null,bd=1e9;
+      spheres.forEach(function(o){if(o.low||o.popT||!o.m.visible)return;v3.copy(o.m.position).project(cam);var px=(v3.x+1)/2*innerWidth,py=(1-v3.y)/2*innerHeight;var dist=cam.position.z-o.m.position.z;var rr=o.r/(dist*Math.tan(cam.fov*Math.PI/360))*innerHeight/2;var d=Math.hypot(e.clientX-px,e.clientY-py);if(d<rr&&d<bd){bd=d;best=o;}});
+      if(best){best.popT=performance.now();var f=FACTS[fi++%FACTS.length];if(typeof window.toast==='function')window.toast('💥 '+f);if(reduce)frame(performance.now());}
+    });
     function go(){if(!raf)raf=requestAnimationFrame(frame);}
     function check(){vis=!document.hidden&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(vis)go();}
     document.addEventListener('visibilitychange',check);
