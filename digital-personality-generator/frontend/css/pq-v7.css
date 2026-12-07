@@ -151,3 +151,12 @@ canvas.pq-trail{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:n
 .pq-snd{position:fixed;left:16px;bottom:16px;z-index:900;width:38px;height:38px;border-radius:50%;border:1px solid var(--bdr);background:var(--glass);color:var(--tx);font-size:1rem;cursor:pointer;backdrop-filter:blur(8px)}
 .pq-type.hl{animation:pqhl 1.6s ease 2}@keyframes pqhl{50%{box-shadow:0 0 0 3px var(--pu),0 18px 44px rgba(139,92,246,.45)}}
 @media (prefers-reduced-motion:reduce){.pq-shine::after{animation:none;display:none}canvas.pq-trail{display:none}}
+
+/* v13: hero layout fixes (real Syne is much wider than a fallback font) */
+@media (min-width:1000px){
+  #page-home > section:first-of-type h1{font-size:clamp(2.6rem,5.2vw,7rem) !important;line-height:.95 !important}
+  #pq-orb,.pq-stage{align-self:start !important;position:sticky !important;top:86px !important}
+}
+@media (max-width:999px){
+  #pq-orb{top:60px !important;left:50% !important;transform:translateX(-50%) !important;width:min(100vw,720px) !important;height:min(100vw,720px) !important;opacity:.55 !important}
+}
