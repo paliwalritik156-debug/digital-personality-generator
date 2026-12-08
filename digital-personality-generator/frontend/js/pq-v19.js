@@ -125,6 +125,10 @@
     if(A.prev&&A.fade<1){DR[A.prev](x,W,H,A.t,1);DR[A.mode](x,W,H,A.t,A.fade);}else DR[A.mode](x,W,H,A.t,1);
     A.raf=requestAnimationFrame(loop);
   }
+  function shake(k){var m=$('trailer-modal');if(!m||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;m.style.setProperty('--sk',(k||1).toString());m.classList.remove('pqt-shake');void m.offsetWidth;m.classList.add('pqt-shake');}
+  function flare(){var m=$('trailer-modal');if(!m||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;var f=document.createElement('div');f.className='pqt-flare';m.appendChild(f);setTimeout(function(){f.remove();},1300);}
+  function hit(name,flash,v){sfx(name,flash,v);shake(name==='braaam'?1.6:1);if(flash)flare();}
+  function silence(ms){try{if(duck){var t=duck.context.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.0001,t,.05);setTimeout(function(){ducking(false);},ms);}}catch(e){}return wait(ms);}
   /* ================= scenes ================= */
   function clearLines(l){[].slice.call(l.children).forEach(function(k){k.style.opacity='0';k.style.transform='scale(1.04)';setTimeout(function(){k.remove();},500);});}
   function show(l,html,cls){var d=document.createElement('div');d.className='pqt-s '+(cls||'');d.innerHTML=html;l.appendChild(d);return d;}
@@ -166,20 +170,25 @@
     var d=window._pqtData={type:type,genre:genre,narr:narr,title:title,us:us,top:top.map(function(t){return ADJ[t[0]]+' '+Math.round(t[1])+'%';})};
     var lines=['In a world full of personalities.','One stood apart.',us+'.',adj,title+'.',narr,type+'. '+genre+'.','Coming soon, to a life near you.'];
     prefetch(lines);
-    var bar=document.querySelector('#pqt-bar i');if(bar)bar.style.width='0';var total=9,n=0;function prog(){if(bar)bar.style.width=(++n/total*100)+'%';}
+    var bar=document.querySelector('#pqt-bar i');if(bar)bar.style.width='0';var total=10,n=0;function prog(){if(bar)bar.style.width=(++n/total*100)+'%';}
     function alive(){return tok===token;}
     stopScore=startScore();
     try{
-      setMode('warp');sfx('riser',0,.8,3.4);await wait(900);if(!alive())return;
+      var rc=show(l,'The following preview has been approved for<br><b>all personalities</b>','pqt-rating');rc.parentNode.classList.add('pqt-greenroom');prog();await wait(2600);if(!alive())return;rc.parentNode.classList.remove('pqt-greenroom');clearLines(l);await wait(500);
+      setMode('warp');sfx('riser',0,.8,3.6);await wait(800);if(!alive())return;
       show(l,'A <b>PersonaIQ</b> Original','pqt-small');prog();sfx('heart');await wait(2600);if(!alive())return;clearLines(l);await wait(500);
       show(l,'In a world full of personalities...','pqt-line');prog();sfx('whoosh');await say(lines[0],tok);if(!alive())return;await wait(450);clearLines(l);await wait(450);
-      setMode('figure');sfx('impact',.5);show(l,'One stood apart.','pqt-line big');prog();await say(lines[1],tok);if(!alive())return;await wait(800);clearLines(l);await wait(450);
-      setMode('rays');sfx('braaam',.9);show(l,esc(us),'pqt-name');prog();await say(lines[2],tok);if(!alive())return;await wait(1500);clearLines(l);await wait(450);
+      setMode('figure');hit('impact',.5);show(l,'One stood apart.','pqt-line big');prog();await say(lines[1],tok);if(!alive())return;await wait(800);clearLines(l);await wait(450);
+      setMode('rays');hit('braaam',.9);show(l,esc(us),'pqt-name');prog();await say(lines[2],tok);if(!alive())return;await wait(1500);clearLines(l);await wait(450);
       setMode('orbs');sfx('riser',0,.7,3.2);show(l,top.map(function(t){return '<span class="pqt-trait" style="--c:'+CL[t[0]]+'"><b>'+Math.round(t[1])+'%</b>'+TL2[t[0]]+'</span>';}).join(''),'pqt-traits');prog();
-      await say(lines[3],tok);if(!alive())return;sfx('shimmer');await wait(900);clearLines(l);await wait(450);
-      setMode('nebula');sfx('impact',.8);show(l,esc(title),'pqt-title');prog();await wait(450);sfx('braaam',1);await say(lines[4],tok);if(!alive())return;await wait(1100);clearLines(l);await wait(450);
+      await say(lines[3],tok);if(!alive())return;sfx('shimmer');await wait(700);clearLines(l);await wait(350);
+      /* rapid-cut montage with a pulse that speeds up */
+      setMode('rays');var words=top.map(function(t){return ADJ[t[0]];}).concat(['Mind.','Heart.','Doubt.','Courage.',us+'.']),gap=520;
+      for(var wi=0;wi<words.length;wi++){if(!alive())return;var dv=show(l,esc(words[wi]),'pqt-cut');setMode(['rays','warp','orbs','figure','nebula'][wi%5]);sfx(wi%2?'impact':'boom',wi>3?.35:0,.55+wi*.05);shake(.7);await wait(gap);dv.remove();gap=Math.max(230,gap-45);}
+      await silence(1000);if(!alive())return;
+      setMode('nebula');hit('impact',.8);show(l,esc(title),'pqt-title glitch');prog();await wait(450);hit('braaam',1);await say(lines[4],tok);if(!alive())return;await wait(1100);clearLines(l);await wait(450);
       setMode('city');sfx('whoosh');show(l,'“'+esc(narr)+'”','pqt-narr');prog();await say(lines[5],tok);if(!alive())return;await wait(900);clearLines(l);await wait(450);
-      setMode('nebula');sfx('boom',.6);show(l,esc(type)+'<small>'+esc(genre.toUpperCase())+'</small>','pqt-type');prog();await say(lines[6],tok);if(!alive())return;await wait(1300);clearLines(l);await wait(450);
+      setMode('nebula');hit('boom',.6);show(l,esc(type)+'<small>'+esc(genre.toUpperCase())+'</small>','pqt-type');prog();await say(lines[6],tok);if(!alive())return;await wait(1300);clearLines(l);await wait(450);
       setMode('warp');sfx('reverse');show(l,'Coming soon to a life near you.','pqt-line');prog();await say(lines[7],tok);if(!alive())return;await wait(900);
       if(!alive())return;finish(d,false);
     }catch(e){console.error('trailer',e&&e.stack||e);if(alive())finish(d,true);}
