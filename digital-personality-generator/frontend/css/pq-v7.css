@@ -213,3 +213,10 @@ body.light-mode .pq-shoot{background:linear-gradient(90deg,transparent,#7C3AED);
 .pqw-wrap .pqw.g{display:inline;transform:none}
 .pqw-wrap.pqw-in .pqw{opacity:1;filter:blur(0);transform:none}
 @media(prefers-reduced-motion:reduce){.pqw-wrap .pqw{opacity:1;filter:none;transform:none;transition:none}}
+/* v23 */
+.pq-persp{perspective:1100px}
+.pqs{transition:opacity .25s linear}
+.pq-depth{translate:var(--tx,0) var(--ty,0);rotate:none;transition:translate .25s ease-out}
+@media(prefers-reduced-motion:reduce){.pqs{opacity:1 !important}}
+.pqw-wrap .pqw.g,.pq-grad .pqs{background:inherit;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.pqw-wrap .pqw.g{filter:none}

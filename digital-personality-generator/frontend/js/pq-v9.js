@@ -61,6 +61,9 @@
       var L=document.body.classList.contains('light-mode');
       if(L!==lightNow){lightNow=L;dm.color.setHex(L?0x7C3AED:0xcfd8ff);dm.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;dm.opacity=L?.5:.55;dm.needsUpdate=true;spheres.forEach(function(o){o.mat.uniforms.uL.value=L?1:0;o.g.visible=!L;});}
       var span=24; // wrap range in world units
+      if(!reduce)for(var ia=0;ia<spheres.length;ia++){var A=spheres[ia];if(!A.m.visible)continue;for(var ib=ia+1;ib<spheres.length;ib++){var B=spheres[ib];if(!B.m.visible)continue;if(Math.abs(A.z-B.z)>5)continue;
+        var cx=B.m.position.x-A.m.position.x,cy=B.m.position.y-A.m.position.y,cd=Math.hypot(cx,cy)||.01,lim=(A.r+B.r)*1.05;
+        if(cd<lim&&((Math.abs(A.ox||0)+Math.abs(A.oy||0))>.4||(Math.abs(B.ox||0)+Math.abs(B.oy||0))>.4||drag===A||drag===B)){var nx=cx/cd,ny=cy/cd,f=(lim-cd)*.05;A.vx=(A.vx||0)-nx*f;A.vy=(A.vy||0)-ny*f;B.vx=(B.vx||0)+nx*f;B.vy=(B.vy||0)+ny*f;A.spin=(A.spin||0)+.01;B.spin=(B.spin||0)-.01;}}}
       spheres.forEach(function(o){
         var yy=o.y+pp*60*o.k*(o.z<-13?.6:1)+Math.sin(t*.4+o.ph)*.5; // scrolling moves each sphere at its own speed (parallax)
         yy=((yy+span/2+o.r)%(span+o.r*2)+(span+o.r*2))%(span+o.r*2)-span/2-o.r; // wrap so it re-enters from the other side

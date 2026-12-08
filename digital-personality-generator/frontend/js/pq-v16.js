@@ -1,7 +1,7 @@
 /* PersonaIQ v16: word-by-word scroll reveal for headings and intros */
 (function(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
-  var SEL='#page-home section:not(:first-of-type) h2, #page-home section:not(:first-of-type) h3.pq-big, #page-home .pq-head p, #page-home section:not(:first-of-type) > div > p:first-of-type';
+  var SEL='#page-home section:not(:first-of-type) h2, #page-home section:not(:first-of-type) h3.pq-big, #page-home section:not(:first-of-type) > div > p:first-of-type';
   var done=new WeakSet();
   function split(el){
     if(done.has(el)||el.dataset.pqw)return;done.add(el);el.dataset.pqw='1';var n=0;
@@ -12,7 +12,7 @@
           parts.forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(' '));return;}
             var s=document.createElement('span');s.className='pqw'+(inGrad?' g':'');s.style.setProperty('--i',n++);s.textContent=w;f.appendChild(s);});
           c.parentNode.replaceChild(f,c);
-        }else if(c.nodeType===1&&!/^(SCRIPT|STYLE|BR|svg|IMG|BUTTON|INPUT)$/i.test(c.tagName)){walk(c,inGrad||/pq-grad|grad/.test(c.className||''));}
+        }else if(c.nodeType===1&&!/^(SCRIPT|STYLE|BR|svg|IMG|BUTTON|INPUT)$/i.test(c.tagName)){walk(c,inGrad||/grad/.test(c.className||'')||/background-clip/.test((c.getAttribute('style')||'')));}
       });
     })(el,false);
     el.classList.add('pqw-wrap');
