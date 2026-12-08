@@ -207,3 +207,9 @@ body.light-mode .pq-shoot{background:linear-gradient(90deg,transparent,#7C3AED);
 #pq-keys>div{background:rgba(20,14,48,.96);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:22px 28px;color:#fff;min-width:260px}
 #pq-keys h3{margin:0 0 12px}#pq-keys ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #pq-keys kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 7px;margin-right:8px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);font:600 .8rem monospace}
+/* v22 word reveal */
+.pqw-wrap{perspective:700px}
+.pqw-wrap .pqw{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(.55em) rotateX(-55deg) scale(.96);transform-origin:50% 100%;transition:opacity .7s cubic-bezier(.2,.7,.2,1),filter .7s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*55ms);will-change:opacity,transform}
+.pqw-wrap .pqw.g{display:inline;transform:none}
+.pqw-wrap.pqw-in .pqw{opacity:1;filter:blur(0);transform:none}
+@media(prefers-reduced-motion:reduce){.pqw-wrap .pqw{opacity:1;filter:none;transform:none;transition:none}}
