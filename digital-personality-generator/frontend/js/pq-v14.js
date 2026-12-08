@@ -43,7 +43,24 @@
       w.innerHTML='<div class="pq-bd-h"><b>🔥 '+(s.count||1)+' day streak</b><small>Saved on this device</small></div><div class="pq-bd-r">'+L.map(function(b){return '<span class="pq-bd'+(b[2]?' on':'')+'" title="'+b[1]+'"><i>'+b[0]+'</i>'+b[1]+'</span>';}).join('')+'</div>';
       var o=$('pq-badges');if(o)o.remove();host.parentNode.insertBefore(w,host);
     }
-    draw(0);if(p&&p.then)p.then(function(h){if(h&&h[0])saveType(h[0].personalityType);draw(Array.isArray(h)?h.length:0);});
+    draw(0);if(p&&p.then)p.then(function(h){if(h&&h[0]){saveType(h[0].personalityType);myPlanet(h[0],$('pq-badges')||host);}draw(Array.isArray(h)?h.length:0);});
+  }
+  function myPlanet(r,host){
+    var old=$('pq-planet');if(old)old.remove();if(!r||!r.scores)return;
+    var v=TRN.map(function(k){return sv(r,k);}),top=v.indexOf(Math.max.apply(null,v)),col=COL[top];
+    var w=document.createElement('section');w.id='pq-planet';w.className='pq-planet';
+    var c=document.createElement('canvas');c.width=c.height=260;c.setAttribute('role','img');c.setAttribute('aria-label','Your personal planet');
+    var x=c.getContext('2d'),cx=130,cy=130,R=74;
+    var g=x.createRadialGradient(cx-18,cy-20,6,cx,cy,R);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,'#0b0820');
+    if(v[2]>=55){x.save();x.translate(cx,cy);x.rotate(-.35);x.scale(1,.28);x.beginPath();x.arc(0,0,118,Math.PI,2*Math.PI);x.lineWidth=12;x.strokeStyle=col+'aa';x.stroke();x.restore();}
+    x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,6.283);x.fill();
+    x.save();x.beginPath();x.arc(cx,cy,R,0,6.283);x.clip();var bands=2+Math.round(v[1]/22);for(var b=0;b<bands;b++){x.fillStyle='rgba(255,255,255,'+(b%2?.12:.06)+')';x.fillRect(cx-R,cy-R+(b+.5)*(2*R/bands)-5,2*R,10);}x.restore();
+    if(v[2]>=55){x.save();x.translate(cx,cy);x.rotate(-.35);x.scale(1,.28);x.beginPath();x.arc(0,0,118,0,Math.PI);x.lineWidth=12;x.strokeStyle=col+'dd';x.stroke();x.restore();}
+    var moons=Math.min(3,Math.round(v[3]/34));for(var m=0;m<moons;m++){var a=m*2.2+.6;x.fillStyle='#e9e6ff';x.beginPath();x.arc(cx+Math.cos(a)*92,cy+Math.sin(a)*70,6+m,0,6.283);x.fill();}
+    var sp=8+Math.round(v[0]/4);x.fillStyle='#fff';for(var q=0;q<sp;q++){var u=(q*97%360)*Math.PI/180,rr=70+(q*37%50);var px=cx+Math.cos(u)*rr,py=cy+Math.sin(u)*rr*.85;x.globalAlpha=.4+(q%3)*.25;x.fillRect(px-1,py-4,2,8);x.fillRect(px-4,py-1,8,2);}
+    x.globalAlpha=1;
+    var tx=document.createElement('div');tx.innerHTML='<h4>Your personal planet</h4><p>Made from your last result. Band lines show Conscientiousness, a ring means high Extraversion, moons stand for Agreeableness, and sparkles for Openness. Its colour comes from your strongest trait: '+TN[top]+'.</p>';
+    w.appendChild(c);w.appendChild(tx);host.parentNode.insertBefore(w,host);
   }
   function watch(id,fn){var el=$(id);if(!el)return;var run=function(){if(!el.classList.contains('hidden'))setTimeout(fn,350);};new MutationObserver(run).observe(el,{attributes:true,attributeFilter:['class']});run();}
   function init(){watch('pr',addStoryBtn);watch('pd',badges);

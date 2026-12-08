@@ -21,6 +21,9 @@
     // 9 big glass spheres
     var COLS=[0xFF6FB5,0xF5C842,0x22D3EE,0xF59E0B,0x8B6BFF,0x34D399,0x60A5FA,0x22D3EE,0xA78BFA];
     var SPEC=[[-13,5,-9,2.6],[15,6,-12,3.2],[-7,-6,-6,1.7],[14,-4,-8,2.2],[2,9,-16,3.0],[-16,-2,-14,2.8],[6,-9,-11,2.0],[-3,1,-20,3.4],[17,1,-18,2.4]].map(function(a){return [a[0],a[1],a[2],a[3]*.58]});
+    var TT={visionary:0x8B6BFF,guardian:0x60A5FA,diplomat:0xFF6FB5,architect:0x22D3EE,explorer:0x34D399,commander:0xF59E0B,empath:0xFF6FB5,analyst:0x22D3EE,mediator:0x34D399,maverick:0xF59E0B};
+    try{var ty2=(localStorage.getItem('pq_type')||'').toLowerCase();for(var tk in TT){if(ty2.indexOf(tk)>-1){COLS=COLS.map(function(c,i){var cc=new THREE.Color(c).lerp(new THREE.Color(TT[tk]),i%3===0?.65:.25);return cc.getHex();});break;}}}catch(e){}
+    var LAB={0:['Extraversion','How much energy you get from people'],1:['Agreeableness','How warm and cooperative you are'],2:['Conscientiousness','How organised and reliable you are'],4:['Openness','How curious and imaginative you are'],5:['Neuroticism','How strongly you feel stress and worry']};
     var PV='varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vP=position;gl_Position=projectionMatrix*mv;}';
     var PF='uniform vec3 uC;uniform float uT;uniform float uL;uniform float uB;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-0.5,0.6,0.7));float d=max(dot(n,L),0.0);float w=sin(vP.y*6.0+sin(vP.x*3.0+vP.z*2.0+uT*0.15)*0.9);float b=0.5+0.5*w;vec3 base=mix(uC*0.55,mix(uC,vec3(1.0),0.45),b*uB+(1.0-uB)*0.35);float f=pow(1.0-max(dot(n,normalize(vV)),0.0),2.5);vec3 col=base*(0.28+0.85*d)+uC*f*1.1+vec3(1.0)*pow(d,24.0)*0.25;if(uL>0.5){col=base*(0.5+0.6*d)*0.9+uC*f*0.3;}gl_FragColor=vec4(col,1.0);}';
     var RF='uniform vec3 uC;uniform float uT;uniform float uL;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){float r=length(vP.xy);float t=clamp((r-1.45)/0.9,0.0,1.0);float st=0.55+0.45*sin(t*38.0)*sin(t*11.0+1.0);vec3 col=mix(uC,vec3(1.0),0.4)*(0.7+0.5*st);float a=(1.0-abs(t-0.5)*1.6)*0.8*st;if(uL>0.5){col*=0.6;a=min(1.0,a*1.1);}gl_FragColor=vec4(col,clamp(a,0.0,0.9));}';
@@ -72,9 +75,10 @@
         o.rot=(o.rot||0)+(o.spin||0);o.m.rotation.y=t*.15*o.k+pp*6+o.rot;o.m.rotation.x=Math.sin(t*.3+o.ph)*.25;o.mat.uniforms.uT.value=t;
         var sc=1+vel*.08,vp=1;
         if(o.popT){var ag=(now-o.popT)/1000;if(ag<.3){sc*=1+ag*2.4;vp=1-ag/.3;}else if(ag<2.6){vp=0;}else if(ag<3.5){vp=(ag-2.6)/.9;sc*=.4+.6*vp;}else{o.popT=0;}}
-        o.m.visible=vp>.01&&!o.low;o.g.visible=o.m.visible&&!L;o.g.material.opacity=.3*vp;o.m.scale.setScalar(o.r*1.0*sc);
+        o.m.visible=vp>.01&&!o.low;o.g.visible=o.m.visible&&!L;o.g.material.opacity=.3*vp;o.hv=(o.hv||0)+(((hovO===o||drag===o)?1:0)-(o.hv||0))*.12;o.m.scale.setScalar(o.r*1.0*sc*(1+.12*o.hv));
       });
       cam.rotation.y=-mx*.08;cam.rotation.x=my*.05;
+      if(!reduce){cam.position.z=21.5-4.5*(.5-.5*Math.cos(pp*Math.PI*6));cam.fov=30+vel*6;cam.updateProjectionMatrix();GU.uS.value=innerHeight/(2*Math.tan(cam.fov*Math.PI/360));}
       R.render(s,cam);
       if(!reduce)raf=requestAnimationFrame(frame);
     }
@@ -82,6 +86,11 @@
     if(lowP)spheres.forEach(function(o,i){if(i>=5)o.low=true;});
     var FACTS=['Your personality is not fixed. Small habits can shift your scores over time.','Introverts are not shy by default. They just recharge alone.','High Openness often shows up as curiosity about odd ideas.','Big Five traits are the most widely studied model in personality research.','Most people are somewhere in the middle on most traits.','Conscientiousness is linked to planning and follow-through.'];
     var fi=0,v3=new THREE.Vector3();
+    var tag=document.createElement('div');tag.className='pq-ptag';tag.setAttribute('aria-hidden','true');document.body.appendChild(tag);var hovO=null;
+    if(fine){var ht=0;addEventListener('mousemove',function(e){if(!vis){tag.classList.remove('on');return;}if(ht||drag)return;ht=requestAnimationFrame(function(){ht=0;
+      var ok=!e.target.closest||!e.target.closest('button,a,input,select,textarea,label,[role=button],.pq-stage,.pq-tabs,nav,header');var o=ok?hit(e):null;hovO=o;
+      if(o&&LAB[spheres.indexOf(o)]){var l=LAB[spheres.indexOf(o)];tag.innerHTML='<b>'+l[0]+'</b><span>'+l[1]+'</span>';tag.style.transform='translate('+Math.min(e.clientX+16,innerWidth-260)+'px,'+Math.min(e.clientY+16,innerHeight-90)+'px)';tag.classList.add('on');}else tag.classList.remove('on');
+      document.body.classList.toggle('pq-grab',!!o);});},{passive:true});}
     var drag=null,dsx=0,dsy=0,dmoved=false;
     function hit(e){var best=null,bd=1e9;
       spheres.forEach(function(o){if(o.low||o.popT||!o.m.visible)return;v3.copy(o.m.position).project(cam);var px=(v3.x+1)/2*innerWidth,py=(1-v3.y)/2*innerHeight;var dist=cam.position.z-o.m.position.z;var rr=o.r/(dist*Math.tan(cam.fov*Math.PI/360))*innerHeight/2;var d=Math.hypot(e.clientX-px,e.clientY-py);if(d<rr*1.1&&d<bd){bd=d;best=o;}});
@@ -96,8 +105,13 @@
     function release(ok){if(!drag)return;var o=drag;drag=null;document.body.style.userSelect='';document.body.style.cursor='';if(ok&&!dmoved)pop(o);else if(dmoved){o.spin=(o.vx||0)*2.5;if(typeof window.toast==='function'&&!window.__pqFlung){window.__pqFlung=1;window.toast('Nice throw! Click an object to pop it.');}}}
     addEventListener('pointerup',function(){release(true);});
     addEventListener('pointercancel',function(){release(false);});
+    var WISH=['Make a wish: may your next big idea find you.','Shooting star! Tell a friend your type today.','Wish granted: you are more than one trait.','A star for you. Go take the 25 question test.'];var wi=0;
+    function shoot(){if(!vis||reduce||document.hidden)return;var e=document.createElement('button');e.type='button';e.className='pq-shoot';e.setAttribute('aria-label','Shooting star, make a wish');
+      var y=60+Math.random()*innerHeight*.5,x0=innerWidth*(.3+Math.random()*.6);e.style.cssText='left:'+x0+'px;top:'+y+'px';e.onclick=function(){e.remove();if(typeof window.toast==='function')window.toast('\u2728 '+WISH[wi++%WISH.length]);};
+      document.body.appendChild(e);setTimeout(function(){e.remove();},2400);}
+    if(!reduce)setInterval(shoot,11000);setTimeout(shoot,4000);
     function go(){if(!raf)raf=requestAnimationFrame(frame);}
-    function check(){vis=!document.hidden&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(vis)go();}
+    function check(){vis=!document.hidden&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(!vis)tag.classList.remove('on');if(vis)go();}
     document.addEventListener('visibilitychange',check);
     new MutationObserver(check).observe(home,{attributes:true,attributeFilter:['class','style']});
     check();
