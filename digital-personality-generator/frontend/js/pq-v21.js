@@ -81,11 +81,24 @@
     add(3.2,{bg:'warp',hit:'stinger',L:[{t:'COMING SOON',s:64,w:800,y:-30},{t:'TO A GROUP CHAT NEAR YOU',s:30,c:'#c4b5fd',y:40},{t:'personaiq',s:26,c:'rgba(255,255,255,.55)',y:300}]});
     return S;
   }
+  function wrappedScenes(o,st){
+    var S=[],t=0;function add(len,sc){sc.at=t;sc.len=len;S.push(sc);t+=len;}
+    var top=o.s.map(function(v,i){return [i,v];}).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
+    add(2.4,{bg:'warp',hit:'riser',L:[{t:'YOUR PERSONAIQ',s:34,c:'#c4b5fd',y:-50},{t:'WRAPPED',s:110,w:800,y:30}]});
+    add(2.6,{bg:'orbs',hit:'impact',L:[{t:function(p){return String(Math.round(st.days*Math.min(1,p*1.8)));},s:200,w:800,c:'#22d3ee',y:-30},{t:'DAYS YOU SHOWED UP',s:30,y:130}]});
+    add(2.6,{bg:'nebula',hit:'boom',L:[{t:st.avg+' / 5',s:150,w:800,c:'#fcd34d',y:-30},{t:'YOUR AVERAGE MOOD',s:30,y:110}]});
+    add(2.6,{bg:'rays',hit:'braaam',L:[{t:st.best,s:100,w:800,c:'#EC4899',y:-30},{t:'WAS YOUR BEST DAY',s:30,y:90}]});
+    if(st.journal>0)add(2.4,{bg:'calm',hit:'whoosh',L:[{t:String(st.journal),s:180,w:800,y:-30},{t:'THOUGHTS YOU WROTE DOWN',s:28,y:110}]});
+    add(2.6,{bg:'nebula',hit:'drop',hit2:'crash',L:[{t:'YOUR TYPE',s:30,c:'#22d3ee',y:-100},{t:o.type,s:84,w:800,wrap:1}]});
+    top.forEach(function(x,i){add(.5,{bg:['rays','warp','orbs'][i],hit:'drum',cut:1,L:[{t:ADJ[x[0]].toUpperCase(),s:110,w:800,c:COL[x[0]]}]});});
+    add(3.4,{bg:'warp',hit:'stinger',L:[{t:'SEE YOU',s:70,w:800,y:-30},{t:'NEXT TIME, '+String(o.name).toUpperCase(),s:34,c:'#c4b5fd',y:50},{t:'personaiq',s:26,c:'rgba(255,255,255,.55)',y:300}]});
+    return S;
+  }
   function wrapLines(x,txt,maxW){var w=String(txt).split(' '),ln=[],cur='';w.forEach(function(a){var tt=cur?cur+' '+a:a;if(x.measureText(tt).width>maxW&&cur){ln.push(cur);cur=a;}else cur=tt;});if(cur)ln.push(cur);return ln;}
   function makeVideo(kind,payload){
     if(VID)return;
     if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){say('Your browser cannot record video. Please try Chrome or Safari 14.1+.');return;}
-    var o=payload.o,S=kind==='duo'?duoScenes(o,payload.f,payload.match,payload.line):soloScenes(o),total=S[S.length-1].at+S[S.length-1].len+.4;
+    var o=payload.o,S=kind==='duo'?duoScenes(o,payload.f,payload.match,payload.line):kind==='wrapped'?wrappedScenes(o,payload.st):soloScenes(o),total=S[S.length-1].at+S[S.length-1].len+.4;
     var cols=kind==='duo'?[COL[dom(o.s)],COL[dom(payload.f.s)],'#8B5CF6']:o.s.map(function(v,i){return [i,v];}).sort(function(a,b){return b[1]-a[1];}).slice(0,3).map(function(x){return COL[x[0]];});
     var W=720,H=1280,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
     var ov=document.createElement('div');ov.id='pq-vid';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Trailer video');
@@ -113,7 +126,7 @@
       if(!VID&&!ov.parentNode)return;var type=(rec.mimeType||mime||'video/webm').split(';')[0],blob=new Blob(chunks,{type:type}),ext=/mp4/.test(type)?'mp4':'webm',url=URL.createObjectURL(blob);
       ov.querySelector('.pq-vd-h').textContent='✅ Your trailer is ready';ov.querySelector('.pq-vd-n').textContent=aud?'Saved with sound. Voice narration is only in the live trailer, not in the video file.':'Saved without sound (your browser blocked audio recording).';
       var c=ov.querySelector('.pq-vd-c');c.innerHTML='';var v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;v.loop=true;c.appendChild(v);
-      var a=ov.querySelector('.pq-vd-a');a.innerHTML='';var dl=document.createElement('a');dl.className='pq-vd-btn';dl.href=url;dl.download=(kind==='duo'?'our-personaiq-duo-trailer.':'my-personaiq-trailer.')+ext;dl.textContent='⬇ Download video';a.appendChild(dl);
+      var a=ov.querySelector('.pq-vd-a');a.innerHTML='';var dl=document.createElement('a');dl.className='pq-vd-btn';dl.href=url;dl.download=(kind==='duo'?'our-personaiq-duo-trailer.':kind==='wrapped'?'my-personaiq-wrapped.':'my-personaiq-trailer.')+ext;dl.textContent='⬇ Download video';a.appendChild(dl);
       try{var file=new File([blob],dl.download,{type:type});if(navigator.canShare&&navigator.canShare({files:[file]})){var sb=document.createElement('button');sb.type='button';sb.className='pq-vd-btn alt';sb.textContent='📤 Share';sb.onclick=function(){navigator.share({files:[file],title:'My PersonaIQ trailer'}).catch(function(){});};a.appendChild(sb);}}catch(e){}
       window.__pqVideo={size:blob.size,type:type};
       if(VID){try{VID.ac&&VID.ac.close();}catch(e){}VID=null;}
@@ -166,7 +179,7 @@
   function stopMusic(){if(!MUS)return;clearInterval(MUS.iv);try{var t=MUS.c.currentTime;MUS.m.gain.cancelScheduledValues(t);MUS.m.gain.setValueAtTime(MUS.m.gain.value,t);MUS.m.gain.linearRampToValueAtTime(0,t+.8);var c=MUS.c;setTimeout(function(){try{c.close();}catch(e){}},1000);}catch(e){}MUS=null;var p=$('pq-mus');if(p)p.remove();var b=$('pq-x-mus');if(b)b.textContent='🎵 My theme music';}
   function startMusic(o){
     stopMusic();var AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Audio is not supported here.');return;}
-    var c=new AC();c.resume&&c.resume();var d=dom(o.s),sc=SCALES[d],bpm=BPM[d],beat=60/bpm,root=48+(hash(o.type)%12),R2=rng(hash(o.type)+3);
+    var c=new AC();c.resume&&c.resume();var d=dom(o.s),mood=jl('pq_ci',{})[dkey()]||3,sc=mood<=2?SCALES[4]:mood>=5?SCALES[2]:SCALES[d],bpm=Math.round(BPM[d]*(.84+.08*mood)),beat=60/bpm,root=48+(hash(o.type)%12),R2=rng(hash(o.type)+3);
     var m=c.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.2,c.currentTime+1.5);m.connect(c.destination);
     var dl=c.createDelay(1);dl.delayTime.value=beat*.75;var fb=c.createGain();fb.gain.value=.38;var dw=c.createGain();dw.gain.value=.45;dl.connect(fb);fb.connect(dl);dl.connect(dw);dw.connect(m);
     var bus=c.createGain();bus.connect(m);bus.connect(dl);
@@ -246,8 +259,8 @@
     if(!window.THREE){say('3D is not available on this page.');return;}
     var old=$('pq-pl');if(old)old.remove();var T=THREE,s=o.s,d=dom(o.s),base=hexRGB(COL[d]);
     var w=document.createElement('div');w.id='pq-pl';w.setAttribute('role','dialog');w.setAttribute('aria-label','Your planet');
-    var rough=.03+s[0]/100*.08,sea=.46+(100-s[4])/100*.05,snow=s[1]>=60,ring=s[2]>=55,moons=Math.min(4,Math.round(s[3]/25)),atmo=.35+s[4]/100*.7;
-    w.innerHTML='<button type="button" class="pq-pl-x" aria-label="Close">✕</button><div class="pq-pl-i"><b>'+esc(o.name)+'\'s planet</b><span>'+esc(o.type)+'</span><ul><li><i style="background:'+COL[0]+'"></i>Terrain: '+(s[0]>=66?'wild mountains and deep valleys':s[0]>=40?'rolling hills':'calm, smooth plains')+'</li><li><i style="background:'+COL[1]+'"></i>Poles: '+(snow?'bright ice caps (very organised)':'bare rock (go with the flow)')+'</li><li><i style="background:'+COL[2]+'"></i>Ring: '+(ring?'yes, you shine in company':'none, you glow quietly')+'</li><li><i style="background:'+COL[3]+'"></i>Moons: '+moons+' (the people you keep close)</li><li><i style="background:'+COL[4]+'"></i>Sky glow: '+(s[4]>=60?'bright and stormy':s[4]>=35?'soft':'very calm')+'</li></ul><small>Drag to spin · scroll or pinch to zoom</small></div>';
+    var rough=.03+s[0]/100*.08,sea=.46+(100-s[4])/100*.05,snow=s[1]>=60,ring=s[2]>=55||cdays>=15,cdays=Object.keys(jl('pq_ci',{})).length,moons=Math.min(4,Math.round(s[3]/25))+Math.min(3,Math.floor(cdays/5)),atmo=.35+s[4]/100*.7;
+    w.innerHTML='<button type="button" class="pq-pl-x" aria-label="Close">✕</button><div class="pq-pl-i"><b>'+esc(o.name)+'\'s planet</b><span>'+esc(o.type)+'</span><ul><li><i style="background:'+COL[0]+'"></i>Terrain: '+(s[0]>=66?'wild mountains and deep valleys':s[0]>=40?'rolling hills':'calm, smooth plains')+'</li><li><i style="background:'+COL[1]+'"></i>Poles: '+(snow?'bright ice caps (very organised)':'bare rock (go with the flow)')+'</li><li><i style="background:'+COL[2]+'"></i>Ring: '+(ring?'yes, you shine in company':'none, you glow quietly')+'</li><li><i style="background:'+COL[3]+'"></i>Moons: '+moons+' (people you keep close, plus 1 for every 5 check-in days)</li><li><i style="background:'+COL[4]+'"></i>Sky glow: '+(s[4]>=60?'bright and stormy':s[4]>=35?'soft':'very calm')+'</li></ul><small>Check-in days: '+cdays+(cdays<15?' · reach 15 for a golden ring':' · golden ring unlocked')+'<br>Drag to spin · scroll or pinch to zoom</small></div><button type="button" class="pq-pl-sh" id="pq-pl-sh">📸 Share planet card</button>';
     var cv=document.createElement('canvas');cv.className='pq-pl-c';w.insertBefore(cv,w.firstChild);document.body.appendChild(w);
     var W=w.clientWidth||window.innerWidth,H=w.clientHeight||window.innerHeight,ren;
     try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false});}catch(e){w.remove();say('Your browser could not start 3D.');return;}
@@ -284,6 +297,17 @@
     function loop(){if(!alive)return;t+=.016;if(!drag){ry+=vy;vy+=(.0035-vy)*.02;}grp.rotation.y=ry;grp.rotation.x=rx2;cam.position.z+=(zoom-cam.position.z)*.1;
       mo.forEach(function(k){k.a+=k.sp*.016;k.m.position.set(Math.cos(k.a)*k.r,Math.sin(k.a*.7)*.25,Math.sin(k.a)*k.r);});ren.render(sc,cam);raf=requestAnimationFrame(loop);}
     loop();
+    $('pq-pl-sh').onclick=function(){
+      ren.render(sc,cam);var img=new Image();img.onload=function(){
+        var cw=1080,ch=1350,c2=document.createElement('canvas');c2.width=cw;c2.height=ch;var x=c2.getContext('2d');x.fillStyle='#04030c';x.fillRect(0,0,cw,ch);
+        var side=Math.min(img.width,img.height),sw=cw,sh=cw*(img.height/img.width);var gr=x.createRadialGradient(cw/2,540,50,cw/2,540,700);gr.addColorStop(0,COL[d]+'55');gr.addColorStop(1,'transparent');x.fillStyle=gr;x.fillRect(0,0,cw,ch);
+        x.save();x.beginPath();x.arc(cw/2,540,500,0,6.283);x.clip();var iw=img.width,ih=img.height,sz=Math.min(iw,ih);x.drawImage(img,(iw-sz)/2,(ih-sz)/2,sz,sz,cw/2-500,40,1000,1000);x.restore();
+        x.textAlign='center';x.fillStyle='#fff';x.font='800 64px Syne,system-ui,sans-serif';x.fillText(o.name+'\'s planet',cw/2,1130);x.fillStyle='#c4b5fd';x.font='600 36px system-ui,sans-serif';x.fillText(o.type,cw/2,1185);
+        TRN.forEach(function(k,i){var bx=150,by=1235+i*20,bw=780;x.fillStyle='rgba(255,255,255,.12)';x.fillRect(bx,by,bw,8);x.fillStyle=COL[i];x.fillRect(bx,by,bw*s[i]/100,8);});
+        x.fillStyle='rgba(255,255,255,.5)';x.font='600 26px system-ui,sans-serif';x.fillText('personaiq · explore yours',cw/2,ch-24);
+        c2.toBlob(function(bl){var f=new File([bl],'my-personaiq-planet.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'My PersonaIQ planet'}).catch(function(){});return;}}catch(e){}var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='my-personaiq-planet.png';document.body.appendChild(a);a.click();a.remove();},'image/png');
+      };img.src=cv.toDataURL('image/png');
+    };
     function close(){alive=false;cancelAnimationFrame(raf);try{ren.dispose();geo.dispose();}catch(e){}document.removeEventListener('keydown',kd);w.remove();}
     function kd(e){if(e.key==='Escape')close();}document.addEventListener('keydown',kd);w.querySelector('.pq-pl-x').onclick=close;
     window.addEventListener('resize',function rs(){if(!alive){window.removeEventListener('resize',rs);return;}var a=w.clientWidth,b=w.clientHeight;ren.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix();});
@@ -404,5 +428,5 @@
   function init(){setInterval(tick,1500);tick();
     document.addEventListener('visibilitychange',function(){if(document.hidden&&MUS)stopMusic();});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-  window.pqV21={video:function(){var r=R();if(r)makeVideo('solo',{o:r});},planet:function(){var r=R();if(r)openPlanet(r);},letter:function(){var r=R();if(r)openLetter(r);},music:function(){var r=R();if(r)startMusic(r);}};
+  window.pqV21={makeVideo:makeVideo,R:R,video:function(){var r=R();if(r)makeVideo('solo',{o:r});},planet:function(){var r=R();if(r)openPlanet(r);},letter:function(){var r=R();if(r)openLetter(r);},music:function(){var r=R();if(r)startMusic(r);}};
 })();
