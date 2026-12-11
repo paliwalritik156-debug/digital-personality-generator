@@ -114,9 +114,10 @@
       document.body.appendChild(e);setTimeout(function(){e.remove();},2400);}
     if(!reduce)setInterval(shoot,11000);setTimeout(shoot,4000);
     function go(){if(!raf)raf=requestAnimationFrame(frame);}
-    function check(){vis=!document.hidden&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(!vis)tag.classList.remove('on');if(vis)go();}
+    function check(){vis=!document.hidden&&!document.body.classList.contains('pq-lite')&&!home.classList.contains('hidden')&&home.offsetParent!==null;cv.style.display=vis?'':'none';if(!vis)tag.classList.remove('on');if(vis)go();}
     document.addEventListener('visibilitychange',check);
     new MutationObserver(check).observe(home,{attributes:true,attributeFilter:['class','style']});
+    new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:['class']});
     check();
   }
 

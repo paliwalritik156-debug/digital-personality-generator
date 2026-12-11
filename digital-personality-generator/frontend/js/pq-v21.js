@@ -259,7 +259,7 @@
     if(!window.THREE){say('3D is not available on this page.');return;}
     var old=$('pq-pl');if(old)old.remove();var T=THREE,s=o.s,d=dom(o.s),base=hexRGB(COL[d]);
     var w=document.createElement('div');w.id='pq-pl';w.setAttribute('role','dialog');w.setAttribute('aria-label','Your planet');
-    var rough=.03+s[0]/100*.08,sea=.46+(100-s[4])/100*.05,snow=s[1]>=60,ring=s[2]>=55||cdays>=15,cdays=Object.keys(jl('pq_ci',{})).length,moons=Math.min(4,Math.round(s[3]/25))+Math.min(3,Math.floor(cdays/5)),atmo=.35+s[4]/100*.7;
+    var rough=.03+s[0]/100*.08,sea=.46+(100-s[4])/100*.05,snow=s[1]>=60,ring=s[2]>=55||cdays>=15,cdays=Object.keys(jl('pq_ci',{})).length+(+jl('pq_dcn',0)||0),moons=Math.min(4,Math.round(s[3]/25))+Math.min(3,Math.floor(cdays/5)),atmo=.35+s[4]/100*.7;
     w.innerHTML='<button type="button" class="pq-pl-x" aria-label="Close">✕</button><div class="pq-pl-i"><b>'+esc(o.name)+'\'s planet</b><span>'+esc(o.type)+'</span><ul><li><i style="background:'+COL[0]+'"></i>Terrain: '+(s[0]>=66?'wild mountains and deep valleys':s[0]>=40?'rolling hills':'calm, smooth plains')+'</li><li><i style="background:'+COL[1]+'"></i>Poles: '+(snow?'bright ice caps (very organised)':'bare rock (go with the flow)')+'</li><li><i style="background:'+COL[2]+'"></i>Ring: '+(ring?'yes, you shine in company':'none, you glow quietly')+'</li><li><i style="background:'+COL[3]+'"></i>Moons: '+moons+' (people you keep close, plus 1 for every 5 check-in days)</li><li><i style="background:'+COL[4]+'"></i>Sky glow: '+(s[4]>=60?'bright and stormy':s[4]>=35?'soft':'very calm')+'</li></ul><small>Check-in days: '+cdays+(cdays<15?' · reach 15 for a golden ring':' · golden ring unlocked')+'<br>Drag to spin · scroll or pinch to zoom</small></div><button type="button" class="pq-pl-sh" id="pq-pl-sh">📸 Share planet card</button>';
     var cv=document.createElement('canvas');cv.className='pq-pl-c';w.insertBefore(cv,w.firstChild);document.body.appendChild(w);
     var W=w.clientWidth||window.innerWidth,H=w.clientHeight||window.innerHeight,ren;
@@ -428,5 +428,5 @@
   function init(){setInterval(tick,1500);tick();
     document.addEventListener('visibilitychange',function(){if(document.hidden&&MUS)stopMusic();});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-  window.pqV21={makeVideo:makeVideo,R:R,video:function(){var r=R();if(r)makeVideo('solo',{o:r});},planet:function(){var r=R();if(r)openPlanet(r);},letter:function(){var r=R();if(r)openLetter(r);},music:function(){var r=R();if(r)startMusic(r);}};
+  window.pqV21={stopMusic:stopMusic,makeVideo:makeVideo,R:R,video:function(){var r=R();if(r)makeVideo('solo',{o:r});},planet:function(){var r=R();if(r)openPlanet(r);},letter:function(){var r=R();if(r)openLetter(r);},music:function(){var r=R();if(r)startMusic(r);}};
 })();
