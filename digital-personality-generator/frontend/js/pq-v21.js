@@ -347,7 +347,7 @@
       if(wx)el.innerHTML='<div class="pq-wx-i">'+wx.ic+'</div><div><b>'+wx.t+'</b><small>average mood '+wx.avg+' / 5 over '+wx.n+' days</small><p>'+esc(wx.line)+'</p></div>';
       else el.innerHTML='<p class="pq-x-s">'+(days&&days.length?'Great start. Check in on one more day to unlock your weekly weather report.':'Tap how you feel today. Your first star appears right away.')+'</p>';
     }
-    render();
+    render();window.addEventListener('pq-ci',function(){if($('pq-sky'))render();});
   }
   /* ======================================================= JOURNAL */
   var BK=[
