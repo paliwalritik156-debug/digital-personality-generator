@@ -568,3 +568,62 @@ html.pq-has-cur{scroll-behavior:auto!important}
 body.light-mode .pq-cf-c{background:rgba(255,255,255,.96)!important}
 @supports (overflow:clip){#page-home{overflow:clip!important}}
 #pq-scr{transform:none!important;perspective:none!important;opacity:1!important}
+
+/* ===== v36: tidy dashboard, net banner, test flow, reveal ===== */
+.pq-tidy .pq-td-c,.pq-tidy .pq-xpb,.pq-tidy #pq-sky .pq-ci{display:none!important}
+.pq-tidy #pq-dc,.pq-tidy #pq-hm{align-self:start}
+#pq-xp .pq-rk{font-size:.8rem;color:var(--tx2,#b9b4d6);margin-bottom:2px}
+#pq-xp .pq-rk b{color:#fbbf24;font-size:.95rem;letter-spacing:.01em}
+#pq-net{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99990;display:none;align-items:center;gap:10px;max-width:min(92vw,520px);padding:11px 16px;border-radius:14px;font:500 .86rem 'Space Grotesk',system-ui,sans-serif;color:#f3f0ff;background:rgba(20,16,44,.94);border:1px solid rgba(167,139,250,.4);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
+#pq-net.pq-net-off{border-color:rgba(248,113,113,.55)}
+#pq-net .pq-net-d{width:9px;height:9px;border-radius:50%;background:#a78bfa;flex:none;animation:pqnetp 1.2s ease-in-out infinite}
+#pq-net.pq-net-off .pq-net-d{background:#f87171;animation:none}
+#pq-net button{margin-left:6px;border:0;border-radius:10px;padding:6px 12px;font:600 .8rem inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#8b5cf6,#06b6d4);cursor:pointer}
+@keyframes pqnetp{50%{transform:scale(1.5);opacity:.5}}
+/* test flow */
+#qc .qcard.pq-qn{animation:pqqn .55s cubic-bezier(.2,.8,.2,1) both!important;transform-origin:50% 60%}
+#qc .qcard.pq-qp{animation:pqqp .55s cubic-bezier(.2,.8,.2,1) both!important;transform-origin:50% 60%}
+@keyframes pqqn{from{opacity:0;transform:perspective(900px) rotateY(-24deg) translateX(46px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pqqp{from{opacity:0;transform:perspective(900px) rotateY(24deg) translateX(-46px) scale(.96)}to{opacity:1;transform:none}}
+#qc .tp.pq-tpin{animation:pqtp .5s .08s both}
+@keyframes pqtp{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#qc .rb{position:relative;overflow:hidden}
+#qc .rb.pq-pick{animation:pqpick .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pqpick{0%{transform:scale(.86)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+#qc .rb .pq-rip{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.55);animation:pqrip .65s ease-out forwards;pointer-events:none}
+@keyframes pqrip{to{transform:scale(9);opacity:0}}
+.pq-pp{position:relative;display:inline-block;width:54px;height:54px;flex:none}
+.pq-pp .pr-svg{position:absolute;inset:0}
+.pq-pp canvas{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;transition:filter .5s}
+.pq-pp canvas.pq-pop{animation:pqpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pqpop{0%{transform:scale(.8)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* reveal */
+body.pq-rev-on{overflow:hidden}
+#pq-rev{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1a1240 0,#07050f 70%);opacity:0;transition:opacity .6s;color:#f4f1ff;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif}
+#pq-rev.in{opacity:1}#pq-rev.out{opacity:0}
+#pq-rev canvas{position:absolute;inset:0;width:100%;height:100%}
+#pq-rev.hit{animation:pqrevhit .7s}
+@keyframes pqrevhit{0%{filter:brightness(2.4)}15%{transform:translate(-8px,5px)}30%{transform:translate(7px,-6px)}45%{transform:translate(-5px,3px)}60%{transform:translate(3px,-2px)}100%{filter:none;transform:none}}
+.pq-rev-skip,.pq-rev-snd{position:absolute;top:18px;z-index:2;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#dcd6ff;border-radius:20px;padding:7px 15px;font:500 .8rem inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(8px)}
+.pq-rev-skip{right:18px}.pq-rev-snd{left:18px}
+.pq-rev-in{position:relative;z-index:1;width:min(88vw,520px)}
+.pq-rev-k{font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:#a99cf5;margin-bottom:26px;transition:opacity .5s}
+.pq-rev-k.off{opacity:0}
+.pq-rev-k i{animation:pqdot 1.2s infinite;font-style:normal}.pq-rev-k i:nth-child(2){animation-delay:.2s}.pq-rev-k i:nth-child(3){animation-delay:.4s}
+@keyframes pqdot{0%,100%{opacity:.2}50%{opacity:1}}
+.pq-rev-bars{display:grid;gap:13px;transition:opacity .8s,transform .8s,filter .8s}
+.pq-rev-bars.dim{opacity:.0;transform:scale(.94);filter:blur(6px);height:0;overflow:hidden;gap:0}
+.pq-rb{display:grid;grid-template-columns:150px 1fr 38px;align-items:center;gap:12px;opacity:.18;transition:opacity .4s;font-size:.9rem;text-align:left}
+.pq-rb.on{opacity:1}
+.pq-rb>div{height:8px;border-radius:8px;background:rgba(255,255,255,.09);overflow:hidden}
+.pq-rb i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--c),#fff8);box-shadow:0 0 14px var(--c);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.pq-rb b{font-variant-numeric:tabular-nums;text-align:right;color:var(--c)}
+.pq-rev-y{min-height:1.4em;font-size:1.1rem;color:#cfc8ff;opacity:0;transform:translateY(8px);transition:all .8s;letter-spacing:.04em}
+.pq-rev-y.on{opacity:1;transform:none}
+.pq-rev-t{margin:.25em 0 0;font-size:clamp(2.1rem,8vw,3.8rem);font-weight:700;line-height:1.05;opacity:0;transform:scale(1.5);filter:blur(14px);background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.pq-rev-t.on{opacity:1;transform:none;filter:none;transition:all .55s cubic-bezier(.2,1.2,.3,1)}
+@media(max-width:520px){.pq-rb{grid-template-columns:92px 1fr 34px;font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){#qc .qcard.pq-qn,#qc .qcard.pq-qp{animation:none!important}#pq-rev.hit{animation:none}}
+body.light-mode .pq-hm-c i[style*="rgba(255,255,255,.07)"]{background:rgba(26,22,51,.09)!important}
+body.light-mode #pq-today canvas#pq-td-sp{filter:saturate(1.4) brightness(.7)}
+body.light-mode #pq-xp .pq-rk b{color:#b45309}
