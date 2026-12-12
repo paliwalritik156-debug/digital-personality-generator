@@ -33,6 +33,9 @@ app.use(express.static(path.join(__dirname, 'frontend'), {
 
 app.use('/api/auth', require('./backend/routes/auth'));
 app.use('/api/questions', require('./backend/routes/questions'));
+app.use('/api/invite', require('./backend/routes/invite'));
+app.use('/api/tts', require('./backend/routes/tts'));
+app.use('/api', require('./backend/routes/v37'));
 app.use('/api', require('./backend/routes/results'));
 
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'API running', uptime: process.uptime() }));
@@ -65,6 +68,16 @@ app.post('/api/contact', async (req, res) => {
     }).catch(err => console.error('Contact email error:', err.message));
   }
 });
+
+// Friend invite page with a personal link preview
+const _invHtml = (() => { let c = null; return () => { if (!c) { try { c = require('fs').readFileSync(path.join(__dirname, 'frontend', 'index.html'), 'utf8'); } catch (e) { c = ''; } } return c; }; })();
+app.get('/c/:code', require('./backend/controllers/inviteController').invitePage(_invHtml));
+
+// v37: crawlable archetype pages, sitemap, share images, group room page
+require('./utils/seoPages').mount(app);
+const _roomHtml = (() => { let c = null; return () => { if (!c) { try { c = require('fs').readFileSync(path.join(__dirname, 'frontend', 'index.html'), 'utf8'); } catch (e) { c = ''; } } return c; }; })();
+app.get('/r/:code', require('./backend/controllers/v37Controller').roomPage(_roomHtml));
+require('./backend/controllers/v37Controller').startWeeklyTimer();
 
 app.get('*', (req, res) => {
   if (!req.path.startsWith('/api')) res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
